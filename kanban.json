@@ -1,0 +1,253 @@
+{
+  "last_updated": "2026-04-25T09:00:00Z",
+  "lists": {
+    "需求池": [],
+    "方案设计": [
+      { "text": "【前端】T-031 响应式布局优化方案设计", "submissionCount": 1 }
+    ],
+    "开发中": [],
+    "待审核": [
+      { "text": "【后端】T-030 OAuth 登录问题修复方案", "submissionCount": 1 },
+      { "text": "【前端】T-032 用户头像上传功能", "submissionCount": 2 },
+      { "text": "【运维】T-033 Docker Compose 更新", "submissionCount": 1 }
+    ],
+    "已完成": [
+      {
+        "text": "【后端】T-030 修复 OAuth 登录后 HomeData 数据库错误 (待复现验证)",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "  - 根因分析: 数据库 schema bendy_session/bendy_user 使用 userId (String CUID)",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "  - 根因分析: legacy-bridge.ts 返回 user_id:0 (legacy numeric id 已废弃)",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "  - 根因分析: home-data.ts loadUserHomeState() 使用 String(userId) 正确",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "  - 验证: 根目录 / 返回 HTTP 200 (无用户登录状态)",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "  - 验证: npm run typecheck 通过",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "  - 验证: npm run test (38/38 通过)",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "  - 验证: npm run build (66 routes 构建成功)",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "  - 注意: 原报错可能来自旧的 build 缓存或错误的表结构",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "  - 待验证: OAuth 登录后是否能正常加载 / (需要真实 GitHub OAuth)",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "【后端】T-029 GitHub OAuth 登录后报错问题 (已修复)",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "  - 根因: legacy-bridge.ts 使用不存在的列 (user_id, token, created_at)",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "  - 根因: home-data.ts 查询不存在的 bendy_linkstore 表",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "  - 修复: loadAppLinkMap() 改查 bendy_link 表",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "  - 修复: legacy-bridge.ts 重写使用 Prisma",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "  - 验证: npm run typecheck 通过",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "  - 验证: npm run test (38/38 通过)",
+        "date": "2026-04-25"
+      },
+      {
+        "text": "【前端】Frontend Agent - 图标和背景图片问题 (已完成)",
+        "date": "2026-04-24"
+      },
+      {
+        "text": "  - 验证: 所有静态资源正常访问 (favicon/brand/icons)",
+        "date": "2026-04-24"
+      },
+      {
+        "text": "  - 验证: 背景图片 /static/background.jpeg 正常",
+        "date": "2026-04-24"
+      },
+      {
+        "text": "【测试】T-028 完整验收测试",
+        "date": "2026-04-24"
+      },
+      {
+        "text": "  - 验证: npm run typecheck (通过)",
+        "date": "2026-04-24"
+      },
+      {
+        "text": "  - 验证: npm run test (38/38 通过)",
+        "date": "2026-04-24"
+      },
+      {
+        "text": "  - 验证: npm run build (66 routes 构建成功)",
+        "date": "2026-04-24"
+      },
+      {
+        "text": "  - 验证: http://localhost:3000 返回 200",
+        "date": "2026-04-24"
+      },
+      {
+        "text": "  - 验证: 静态资源 (logo/favicon/background) 均返回 200",
+        "date": "2026-04-24"
+      },
+      {
+        "text": "【前端】T-027 图标和背景图片加载问题",
+        "date": "2026-04-24"
+      },
+      {
+        "text": "  - 修复: public/favicon.ico 与 app/favicon.ico 冲突",
+        "date": "2026-04-24"
+      },
+      {
+        "text": "  - 修复: 清理损坏的 .next 缓存目录",
+        "date": "2026-04-24"
+      },
+      {
+        "text": "  - 验证: /brand/logo-192.png, /favicon.ico, /static/background.jpeg 均返回 200",
+        "date": "2026-04-24"
+      },
+      {
+        "text": "【后端】T-026 修复服务器端异常(Application Error)",
+        "date": "2026-04-23"
+      },
+      {
+        "text": "  - 原因: home-data.ts 使用了不存在的 bendy_token/bendy_tabbar/bendy_config 表",
+        "date": "2026-04-23"
+      },
+      {
+        "text": "  - 修复: loadSettingsMap() 改用 prisma.systemConfig",
+        "date": "2026-04-23"
+      },
+      {
+        "text": "  - 修复: loadUserHomeState() 改用 prisma.link 和 prisma.setting",
+        "date": "2026-04-23"
+      },
+      {
+        "text": "  - 修复: resolveCurrentUser() 移除对不存在表的查询",
+        "date": "2026-04-23"
+      },
+      {
+        "text": "  - 状态: ✅ 首页现在返回 200，正常加载",
+        "date": "2026-04-23"
+      },
+      {
+        "text": "【运维】T-016 数据库备份恢复系统完善",
+        "date": "2026-04-22"
+      },
+      {
+        "text": "  - TOTP service: src/server/admin/totp/service.ts",
+        "date": "2026-04-22"
+      },
+      {
+        "text": "  - TOTP API: /api/admin/totp (verify), /api/admin/totp/setup, /api/admin/totp/status",
+        "date": "2026-04-22"
+      },
+      {
+        "text": "  - 备份 API + TOTP: /api/admin/backup (POST 需要 TOTP 验证码)",
+        "date": "2026-04-22"
+      },
+      {
+        "text": "  - 恢复 API + TOTP: /api/admin/backup/restore",
+        "date": "2026-04-22"
+      },
+      {
+        "text": "  - 管理后台 UI: /admin/settings/backup (快照列表 + 恢复功能)",
+        "date": "2026-04-22"
+      },
+      {
+        "text": "  - TOTP 设置页: /admin/settings/totp (绑定/解绑 TOTP)",
+        "date": "2026-04-22"
+      },
+      {
+        "text": "  - 管理菜单: 添加「TOTP 设置」入口",
+        "date": "2026-04-22"
+      },
+      {
+        "text": "  - Demo 模式 bypass: ADMIN_EMAIL 用户可直接操作",
+        "date": "2026-04-22"
+      },
+      {
+        "text": "【后端】T-018 TOTP 绑定功能开发",
+        "date": "2026-04-21"
+      },
+      {
+        "text": "  - Prisma schema: 添加 totpSecret/totpEnabled/totpVerifiedAt 字段",
+        "date": "2026-04-21"
+      },
+      {
+        "text": "  - AES-GCM 加密: src/lib/crypto.ts",
+        "date": "2026-04-21"
+      },
+      {
+        "text": "  - TOTP service: src/server/admin/totp/service.ts",
+        "date": "2026-04-21"
+      },
+      {
+        "text": "  - API routes: setup/verify/enable/disable",
+        "date": "2026-04-21"
+      },
+      {
+        "text": "  - 审计日志: totp.setup/verify/enable/disable",
+        "date": "2026-04-21"
+      },
+      {
+        "text": "  - 环境变量: ENCRYPTION_KEY, TOTP_ISSUER",
+        "date": "2026-04-21"
+      },
+      {
+        "text": "【前端】T-017 仪表盘图表组件",
+        "date": "2026-04-20"
+      },
+      {
+        "text": "  - 组件: src/components/DashboardChart.tsx (折线图/柱状图)",
+        "date": "2026-04-20"
+      },
+      {
+        "text": "  - 依赖: recharts",
+        "date": "2026-04-20"
+      },
+      {
+        "text": "  - 集成: app/admin/page.tsx 管理员仪表盘",
+        "date": "2026-04-20"
+      },
+      {
+        "text": "【后端】T-015 用户级导入 Token 功能 (API+UI)",
+        "date": "2026-04-19"
+      },
+      {
+        "text": "【运维】18888 端口防火墙放行 (UFW)",
+        "date": "2026-04-18"
+      },
+      {
+        "text": "【运维】自定义看板系统部署 (18888)",
+        "date": "2026-04-17"
+      }
+    ]
+  }
+}

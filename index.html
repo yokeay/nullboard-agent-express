@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bendy-Nav 项目进度看板</title>
+    <style>
+        :root {
+            --bg-color: #f4f5f7;
+            --sidebar-bg: #2c3e50;
+            --sidebar-text: #ecf0f1;
+            --sidebar-hover: #34495e;
+            --sidebar-active: #3498db;
+            --card-bg: #ffffff;
+            --text-color: #172b4d;
+            --header-color: #5e6c84;
+            --backend-color: #4bce97;
+            --frontend-color: #00c7e2;
+            --devops-color: #f5cd47;
+            --test-color: #ff78a5;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        /* Left sidebar */
+        .sidebar {
+            width: 180px;
+            background: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+        .sidebar-header {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .sidebar-header h1 {
+            font-size: 14px;
+            margin: 0;
+            color: #fff;
+        }
+        .sidebar-nav { flex: 1; padding: 10px 0; }
+        .nav-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+            font-size: 13px;
+        }
+        .nav-item:hover { background: var(--sidebar-hover); }
+        .nav-item.active { background: var(--sidebar-active); color: #fff; }
+        .nav-item .count {
+            margin-left: auto;
+            background: rgba(255,255,255,0.2);
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 11px;
+        }
+
+        /* Main content area */
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .header {
+            background: #fff;
+            padding: 12px 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h2 { margin: 0; font-size: 18px; }
+        .header .last-updated { font-size: 11px; color: #868e96; }
+        .content { flex: 1; padding: 15px; overflow-y: auto; position: relative; }
+
+        .content-panel {
+            display: none;
+            height: 100%;
+        }
+        .content-panel.active {
+            display: block;
+        }
+
+        /* Agent log boxes - 2x2 grid */
+        .agent-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 15px;
+            height: 100%;
+        }
+        .agent-box {
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .agent-box-header {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .agent-box-header.backend { background: rgba(75, 206, 151, 0.1); border-left: 3px solid var(--backend-color); }
+        .agent-box-header.frontend { background: rgba(0, 199, 210, 0.1); border-left: 3px solid var(--frontend-color); }
+        .agent-box-header.devops { background: rgba(245, 205, 71, 0.1); border-left: 3px solid var(--devops-color); }
+        .agent-box-header.test { background: rgba(255, 120, 165, 0.1); border-left: 3px solid var(--test-color); }
+
+        .status-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+        }
+        .status-dot.working { background: #ffc107; animation: pulse 1s infinite; }
+        .status-dot.idle { background: #868e96; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        .agent-log-area {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 11px;
+            line-height: 1.6;
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+        .log-line { margin-bottom: 4px; }
+        .log-line .time { color: #858585; margin-right: 8px; }
+        .log-line .msg { color: #ce9178; }
+        .log-empty { color: #555; text-align: center; padding: 20px; font-style: italic; }
+
+        /* Cards */
+        .cards { display: flex; flex-direction: column; gap: 10px; }
+        .card {
+            background: var(--card-bg);
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            font-size: 14px;
+            line-height: 1.5;
+            word-break: break-all;
+        }
+        .card .tag {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            margin-bottom: 5px;
+            color: white;
+            font-weight: bold;
+        }
+        .card .tag.backend { background: var(--backend-color); }
+        .card .tag.frontend { background: var(--frontend-color); }
+        .card .tag.devops { background: var(--devops-color); color: var(--text-color); }
+        .card .tag.test { background: var(--test-color); }
+
+        /* Done panel - Calendar + Timeline */
+        .done-layout {
+            display: flex;
+            gap: 20px;
+            height: 100%;
+        }
+        .calendar-panel {
+            width: 300px;
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            padding: 20px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .calendar-header button {
+            background: none; border: 1px solid #dee2e6; cursor: pointer; padding: 5px 10px; border-radius: 4px;
+        }
+        .calendar-header button:hover { background: #f8f9fa; }
+        .calendar-title { font-weight: 600; font-size: 16px; }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+            text-align: center;
+        }
+        .calendar-weekday { font-size: 11px; color: #868e96; padding: 10px 0; font-weight: 600; }
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .calendar-day:hover { background: #e9ecef; }
+        .calendar-day.other-month { color: #ced4da; pointer-events: none; }
+        .calendar-day.today { border: 2px solid var(--backend-color); font-weight: bold; }
+        .calendar-day.has-items::after {
+            content: ''; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: var(--sidebar-active);
+        }
+        .calendar-day.selected { background: var(--sidebar-active); color: white; }
+
+        .timeline-panel {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        .timeline-title {
+            font-weight: 600; font-size: 16px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid #f8f9fa;
+        }
+
+        /* Timeline */
+        .timeline { position: relative; padding-left: 10px; }
+        .timeline::before {
+            content: ''; position: absolute; left: 18px; top: 0; bottom: 0; width: 2px; background: #f1f3f5;
+        }
+        .timeline-item { position: relative; margin-bottom: 25px; padding-left: 45px; }
+        .timeline-item::before {
+            content: ''; position: absolute; left: 10px; top: 4px; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 4px solid var(--backend-color); z-index: 1;
+        }
+        .timeline-item.frontend::before { border-color: var(--frontend-color); }
+        .timeline-item.devops::before { border-color: var(--devops-color); }
+        .timeline-item.test::before { border-color: var(--test-color); }
+
+        .timeline-date { font-size: 12px; color: #adb5bd; margin-bottom: 6px; font-weight: 600; }
+        .timeline-content { background: #f8f9fa; border-radius: 8px; padding: 12px; border: 1px solid #e9ecef; }
+        .timeline-role { font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 5px; display: block; }
+
+        .empty-state { text-align: center; padding: 100px 40px; color: #adb5bd; }
+
+        /* Review Panel */
+        .review-list { display: flex; flex-direction: column; gap: 12px; }
+        .review-item {
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 4px solid var(--sidebar-active);
+        }
+        .review-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.12); transform: translateY(-1px); }
+        .review-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .review-item-title { font-weight: 600; font-size: 15px; }
+        .review-item-meta { display: flex; gap: 10px; align-items: center; }
+        .submission-count {
+            background: #6c5ce7;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .submission-count.first { background: #00b894; }
+        .submission-count.second { background: #fdcb6e; color: #2d3436; }
+        .submission-count.third { background: #e17055; }
+        .submission-count.fourth { background: #d63031; }
+        .review-item-role {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            color: white;
+        }
+        .review-item-role.backend { background: var(--backend-color); }
+        .review-item-role.frontend { background: var(--frontend-color); }
+        .review-item-role.devops { background: var(--devops-color); color: var(--text-color); }
+        .review-item-role.test { background: var(--test-color); }
+        .review-item-desc { font-size: 13px; color: var(--header-color); line-height: 1.5; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); z-index: 1000;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal {
+            background: var(--card-bg); border-radius: 12px; width: 90%; max-width: 600px;
+            max-height: 80vh; overflow: hidden; display: flex; flex-direction: column;
+            transform: scale(0.9); transition: transform 0.3s;
+        }
+        .modal-overlay.active .modal { transform: scale(1); }
+        .modal-header {
+            padding: 20px; border-bottom: 1px solid #e9ecef;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .modal-header h3 { margin: 0; font-size: 18px; }
+        .modal-close {
+            background: none; border: none; font-size: 24px; cursor: pointer;
+            color: #868e96; padding: 0; width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 4px;
+        }
+        .modal-close:hover { background: #f8f9fa; color: #495057; }
+        .modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+        .modal-meta { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+        .modal-section { margin-bottom: 20px; }
+        .modal-section h4 { font-size: 14px; color: var(--header-color); margin: 0 0 10px 0; font-weight: 600; }
+        .modal-content { background: #f8f9fa; border-radius: 8px; padding: 16px; font-size: 14px; line-height: 1.6; }
+        .modal-actions {
+            padding: 20px; border-top: 1px solid #e9ecef;
+            display: flex; gap: 12px; justify-content: flex-end;
+        }
+        .btn {
+            padding: 10px 24px; border-radius: 6px; font-size: 14px; font-weight: 600;
+            cursor: pointer; border: none; transition: all 0.2s;
+        }
+        .btn-approve { background: #00b894; color: white; }
+        .btn-approve:hover { background: #00a381; }
+        .btn-reject { background: #d63031; color: white; }
+        .btn-reject:hover { background: #b71c1c; }
+        .btn-cancel { background: #e9ecef; color: var(--text-color); }
+        .btn-cancel:hover { background: #dee2e6; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* Review history */
+        .review-history { margin-top: 16px; }
+        .history-item {
+            display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e9ecef;
+            font-size: 13px;
+        }
+        .history-item:last-child { border-bottom: none; }
+        .history-time { color: #868e96; min-width: 80px; }
+        .history-agent { font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header"><h1>📋 项目看板</h1></div>
+        <nav class="sidebar-nav" id="sidebarNav"></nav>
+    </div>
+    <div class="main">
+        <div class="header">
+            <h2 id="panelTitle">正在进行</h2>
+            <div class="last-updated" id="lastUpdated">加载中...</div>
+        </div>
+        <div class="content" id="contentArea"></div>
+    </div>
+
+    <!-- Review Modal -->
+    <div class="modal-overlay" id="reviewModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">审核详情</h3>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-meta" id="modalMeta"></div>
+                <div class="modal-section">
+                    <h4>任务详情</h4>
+                    <div class="modal-content" id="modalContent"></div>
+                </div>
+                <div class="modal-section">
+                    <h4>审核历史</h4>
+                    <div class="review-history" id="modalHistory"></div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeModal()">取消</button>
+                <button class="btn btn-reject" id="btnReject" onclick="rejectTask()">驳回</button>
+                <button class="btn btn-approve" id="btnApprove" onclick="approveTask()">通过</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const MENU_ITEMS = [
+            { id: 'ongoing', label: '正在进行', icon: '🚀' },
+            { id: 'demand', label: '需求池', icon: '💡' },
+            { id: 'design', label: '方案设计', icon: '📐' },
+            { id: 'dev', label: '开发中', icon: '🔨' },
+            { id: 'review', label: '待审核', icon: '👀' },
+            { id: 'done', label: '已完成', icon: '✅' }
+        ];
+
+        const COLUMN_MAP = {
+            'demand': '需求池', 'design': '方案设计', 'dev': '开发中',
+            'review': '待审核', 'done': '已完成', 'ongoing': '开发中'
+        };
+
+        const AGENT_CONFIG = {
+            backend: { name: '🔧 后端 Agent', cls: 'backend' },
+            frontend: { name: '🎨 前端 Agent', cls: 'frontend' },
+            devops: { name: '🛠️ 运维 Agent', cls: 'devops' },
+            test: { name: '🧪 测试 Agent', cls: 'test' }
+        };
+
+        let boardData = null;
+        let agentLogs = null;
+        let activePanel = 'ongoing';
+        let selectedDate = new Date().toISOString().split('T')[0];
+        let currentMonth = new Date();
+        let currentReviewItem = null;
+
+        async function fetchData() {
+            try {
+                const [boardRes, logsRes] = await Promise.all([
+                    fetch('/kanban.json?t=' + Date.now()),
+                    fetch('/agent-logs?t=' + Date.now())
+                ]);
+                boardData = await boardRes.json();
+                agentLogs = await logsRes.json();
+
+                renderSidebar();
+                renderCurrentPanel();
+                document.getElementById('lastUpdated').textContent = '最后更新: ' + new Date().toLocaleString();
+            } catch (err) { console.error('Fetch Error:', err); }
+        }
+
+        function switchPanel(id) {
+            activePanel = id;
+            renderSidebar();
+            renderCurrentPanel();
+        }
+
+        function renderSidebar() {
+            const nav = document.getElementById('sidebarNav');
+            nav.innerHTML = MENU_ITEMS.map(item => {
+                const count = item.id === 'ongoing' ? '' : (boardData?.lists?.[COLUMN_MAP[item.id]]?.length || 0);
+                return `
+                    <div class="nav-item ${item.id === activePanel ? 'active' : ''}" onclick="switchPanel('${item.id}')">
+                        <span class="icon">${item.icon}</span>
+                        <span>${item.label}</span>
+                        ${count ? `<span class="count">${count}</span>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCurrentPanel() {
+            document.getElementById('panelTitle').textContent = MENU_ITEMS.find(m => m.id === activePanel).label;
+            const content = document.getElementById('contentArea');
+            content.innerHTML = '';
+
+            const panel = document.createElement('div');
+            panel.className = 'content-panel active';
+
+            if (activePanel === 'ongoing') {
+                renderOngoing(panel);
+            } else if (activePanel === 'done') {
+                renderDone(panel);
+            } else if (activePanel === 'review') {
+                renderReview(panel);
+            } else {
+                renderCards(COLUMN_MAP[activePanel], panel);
+            }
+            content.appendChild(panel);
+        }
+
+        function renderOngoing(container) {
+            const grid = document.createElement('div');
+            grid.className = 'agent-grid';
+
+            Object.entries(AGENT_CONFIG).forEach(([id, cfg]) => {
+                const data = agentLogs?.agents?.[id] || { status: 'idle', logs: [] };
+                const box = document.createElement('div');
+                box.className = 'agent-box';
+                box.innerHTML = `
+                    <div class="agent-box-header ${cfg.cls}">
+                        <span class="status-dot ${data.status}"></span>
+                        <span>${cfg.name}</span>
+                    </div>
+                    <div class="agent-log-area">
+                        ${data.logs.length ? data.logs.slice(-30).map(l => `
+                            <div class="log-line">
+                                <span class="time">${new Date(l.time).toLocaleTimeString([], {hour12:false})}</span>
+                                <span class="msg">${l.message}</span>
+                            </div>
+                        `).join('') : '<div class="log-empty">等待任务中...</div>'}
+                    </div>
+                `;
+                grid.appendChild(box);
+            });
+            container.appendChild(grid);
+        }
+
+        function renderCards(colName, container) {
+            const notes = boardData?.lists?.[colName] || [];
+            if (!notes.length) {
+                container.innerHTML = '<div class="empty-state">此列表为空</div>';
+                return;
+            }
+            const cards = document.createElement('div');
+            cards.className = 'cards';
+            notes.forEach(note => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                const cat = note.text.includes('【后端】') ? 'backend' : note.text.includes('【前端】') ? 'frontend' : note.text.includes('【运维】') ? 'devops' : note.text.includes('【测试】') ? 'test' : '';
+                card.innerHTML = `
+                    ${cat ? `<span class="tag ${cat}">${cat==='backend'?'后端':cat==='frontend'?'前端':cat==='devops'?'运维':'测试'}</span>` : ''}
+                    <div>${note.text.replace(/【.*?】/, '')}</div>
+                `;
+                cards.appendChild(card);
+            });
+            container.appendChild(cards);
+        }
+
+        function renderReview(container) {
+            const notes = boardData?.lists?.['待审核'] || [];
+            if (!notes.length) {
+                container.innerHTML = '<div class="empty-state">没有待审核的任务</div>';
+                return;
+            }
+            const list = document.createElement('div');
+            list.className = 'review-list';
+            notes.forEach((note, idx) => {
+                const item = document.createElement('div');
+                item.className = 'review-item';
+                const cat = note.text.includes('【后端】') ? 'backend' : note.text.includes('【前端】') ? 'frontend' : note.text.includes('【运维】') ? 'devops' : note.text.includes('【测试】') ? 'test' : '';
+                const catLabel = cat === 'backend' ? '后端' : cat === 'frontend' ? '前端' : cat === 'devops' ? '运维' : cat === 'test' ? '测试' : '';
+                const subCount = note.submissionCount || 1;
+                const subCountClass = subCount === 1 ? 'first' : subCount === 2 ? 'second' : subCount === 3 ? 'third' : 'fourth';
+                item.innerHTML = `
+                    <div class="review-item-header">
+                        <div class="review-item-title">${note.text.replace(/【.*?】/, '')}</div>
+                    </div>
+                    <div class="review-item-meta">
+                        ${cat ? `<span class="review-item-role ${cat}">${catLabel}</span>` : ''}
+                        <span class="submission-count ${subCountClass}">第${subCount}次提交</span>
+                    </div>
+                `;
+                item.onclick = () => openReviewModal(idx, note);
+                list.appendChild(item);
+            });
+            container.appendChild(list);
+        }
+
+        function openReviewModal(idx, note) {
+            currentReviewItem = { idx, note };
+            const cat = note.text.includes('【后端】') ? 'backend' : note.text.includes('【前端】') ? 'frontend' : note.text.includes('【运维】') ? 'devops' : note.text.includes('【测试】') ? 'test' : '';
+            const catLabel = cat === 'backend' ? '后端' : cat === 'frontend' ? '前端' : cat === 'devops' ? '运维' : cat === 'test' ? '测试' : '';
+            const subCount = note.submissionCount || 1;
+
+            document.getElementById('modalTitle').textContent = '审核详情';
+            document.getElementById('modalMeta').innerHTML = `
+                ${cat ? `<span class="review-item-role ${cat}">${catLabel}</span>` : ''}
+                <span class="submission-count">第${subCount}次提交</span>
+            `;
+            document.getElementById('modalContent').textContent = note.text.replace(/【.*?】/, '').trim();
+
+            // Review history
+            const history = note.history || [];
+            const historyHtml = history.length
+                ? history.map(h => `
+                    <div class="history-item">
+                        <span class="history-time">${new Date(h.time).toLocaleDateString()}</span>
+                        <span class="history-agent">${h.agent}:</span>
+                        <span>${h.action}</span>
+                    </div>
+                `).join('')
+                : '<div style="color:#868e96;font-size:13px;">暂无审核历史</div>';
+            document.getElementById('modalHistory').innerHTML = historyHtml;
+
+            document.getElementById('reviewModal').classList.add('active');
+            logAgentAction('admin', `打开审核详情: ${note.text.replace(/【.*?】/, '')}`);
+        }
+
+        function closeModal() {
+            document.getElementById('reviewModal').classList.remove('active');
+            currentReviewItem = null;
+        }
+
+        async function approveTask() {
+            if (!currentReviewItem) return;
+            const { idx, note } = currentReviewItem;
+
+            document.getElementById('btnApprove').disabled = true;
+            document.getElementById('btnReject').disabled = true;
+
+            try {
+                const res = await fetch('/api/review', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'approve', index: idx, text: note.text })
+                });
+
+                if (res.ok) {
+                    logAgentAction('admin', `审核通过: ${note.text.replace(/【.*?】/, '')}`);
+                    await refreshData();
+                    closeModal();
+                } else {
+                    alert('操作失败: ' + await res.text());
+                }
+            } catch (err) {
+                alert('操作失败: ' + err.message);
+            }
+
+            document.getElementById('btnApprove').disabled = false;
+            document.getElementById('btnReject').disabled = false;
+        }
+
+        async function rejectTask() {
+            if (!currentReviewItem) return;
+            const { idx, note } = currentReviewItem;
+
+            document.getElementById('btnApprove').disabled = true;
+            document.getElementById('btnReject').disabled = true;
+
+            try {
+                const res = await fetch('/api/review', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'reject', index: idx, text: note.text })
+                });
+
+                if (res.ok) {
+                    logAgentAction('admin', `审核驳回: ${note.text.replace(/【.*?】/, '')}`);
+                    await refreshData();
+                    closeModal();
+                } else {
+                    alert('操作失败: ' + await res.text());
+                }
+            } catch (err) {
+                alert('操作失败: ' + err.message);
+            }
+
+            document.getElementById('btnApprove').disabled = false;
+            document.getElementById('btnReject').disabled = false;
+        }
+
+        async function logAgentAction(agent, message) {
+            try {
+                await fetch('/agent-logs/' + agent, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ log: message, status: 'working' })
+                });
+            } catch (err) { console.error('Log error:', err); }
+        }
+
+        async function refreshData() {
+            try {
+                const [boardRes, logsRes] = await Promise.all([
+                    fetch('/kanban.json?t=' + Date.now()),
+                    fetch('/agent-logs?t=' + Date.now())
+                ]);
+                boardData = await boardRes.json();
+                agentLogs = await logsRes.json();
+                renderSidebar();
+                renderCurrentPanel();
+                document.getElementById('lastUpdated').textContent = '最后更新: ' + new Date().toLocaleString();
+            } catch (err) { console.error('Refresh Error:', err); }
+        }
+
+        function renderDone(container) {
+            const layout = document.createElement('div');
+            layout.className = 'done-layout';
+
+            const cal = document.createElement('div');
+            cal.className = 'calendar-panel';
+            layout.appendChild(cal);
+
+            const tl = document.createElement('div');
+            tl.className = 'timeline-panel';
+            layout.appendChild(tl);
+
+            container.appendChild(layout);
+            updateCalendar(cal);
+            updateTimeline(tl);
+        }
+
+        function updateCalendar(container) {
+            const year = currentMonth.getFullYear();
+            const month = currentMonth.getMonth();
+            const hasItems = new Set((boardData?.lists?.['已完成'] || []).map(n => n.date));
+
+            container.innerHTML = `
+                <div class="calendar-header">
+                    <button onclick="prevMonth()">◀</button>
+                    <span class="calendar-title">${year}年 ${month+1}月</span>
+                    <button onclick="nextMonth()">▶</button>
+                </div>
+                <div class="calendar-grid">
+                    ${['日','一','二','三','四','五','六'].map(w => `<div class="calendar-weekday">${w}</div>`).join('')}
+                    ${getCalendarDays(year, month, hasItems)}
+                </div>
+            `;
+        }
+
+        function getCalendarDays(year, month, hasItems) {
+            const first = new Date(year, month, 1).getDay();
+            const days = new Date(year, month + 1, 0).getDate();
+            const today = new Date().toISOString().split('T')[0];
+            let html = '';
+            for(let i=0; i<first; i++) html += '<div class="calendar-day other-month"></div>';
+            for(let d=1; d<=days; d++) {
+                const dStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                html += `<div class="calendar-day ${dStr===today?'today':''} ${dStr===selectedDate?'selected':''} ${hasItems.has(dStr)?'has-items':''}" onclick="setDate('${dStr}')">${d}</div>`;
+            }
+            return html;
+        }
+
+        window.prevMonth = () => { currentMonth.setMonth(currentMonth.getMonth()-1); renderCurrentPanel(); };
+        window.nextMonth = () => { currentMonth.setMonth(currentMonth.getMonth()+1); renderCurrentPanel(); };
+        window.setDate = (date) => { selectedDate = date; renderCurrentPanel(); };
+
+        function updateTimeline(container) {
+            const items = (boardData?.lists?.['已完成'] || []).filter(n => n.date === selectedDate);
+            container.innerHTML = `<div class="timeline-title">📍 ${selectedDate} 的工作记录 (${items.length})</div>`;
+
+            if (!items.length) {
+                container.innerHTML += '<div class="empty-state">选定日期没有完成的任务</div>';
+                return;
+            }
+
+            const tl = document.createElement('div');
+            tl.className = 'timeline';
+            items.forEach(n => {
+                const cat = n.text.includes('【后端】') ? 'backend' : n.text.includes('【前端】') ? 'frontend' : n.text.includes('【运维】') ? 'devops' : n.text.includes('【测试】') ? 'test' : 'other';
+                const div = document.createElement('div');
+                div.className = `timeline-item ${cat}`;
+                div.innerHTML = `
+                    <div class="timeline-date">${cat.toUpperCase()}</div>
+                    <div class="timeline-content">${n.text.replace(/【.*?】/, '')}</div>
+                `;
+                tl.appendChild(div);
+            });
+            container.appendChild(tl);
+        }
+
+        fetchData();
+        setInterval(fetchData, 5000);
+    </script>
+</body>
+</html>

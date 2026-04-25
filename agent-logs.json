@@ -1,0 +1,43 @@
+{
+  "last_updated": "2026-04-25T09:30:00Z",
+  "agents": {
+    "frontend": {
+      "name": "🎨 前端 Agent",
+      "status": "working",
+      "lastActivity": "2026-04-25T09:30:00Z",
+      "logs": [
+        {"time": "2026-04-25T09:28:00Z", "message": "检查图标加载问题"},
+        {"time": "2026-04-25T09:28:30Z", "message": "修复 /brand/logo-192.png 路径"},
+        {"time": "2026-04-25T09:29:15Z", "message": "验证静态资源 200 状态"}
+      ]
+    },
+    "backend": {
+      "name": "🔧 后端 Agent",
+      "status": "working",
+      "lastActivity": "2026-04-25T09:29:50Z",
+      "logs": [
+        {"time": "2026-04-25T09:29:00Z", "message": "分析 OAuth 登录错误"},
+        {"time": "2026-04-25T09:29:20Z", "message": "检查 Prisma schema userId 字段"},
+        {"time": "2026-04-25T09:29:45Z", "message": "验证 loadUserHomeState() 逻辑"}
+      ]
+    },
+    "test": {
+      "name": "🧪 测试 Agent",
+      "status": "idle",
+      "lastActivity": "2026-04-25T09:25:00Z",
+      "logs": [
+        {"time": "2026-04-25T09:24:00Z", "message": "运行 npm run test (38/38 通过)"},
+        {"time": "2026-04-25T09:24:30Z", "message": "运行 npm run typecheck"}
+      ]
+    },
+    "devops": {
+      "name": "🛠️ 运维 Agent",
+      "status": "idle",
+      "lastActivity": "2026-04-25T09:20:00Z",
+      "logs": [
+        {"time": "2026-04-25T09:19:00Z", "message": "重启 dev server 3000 端口"},
+        {"time": "2026-04-25T09:19:30Z", "message": "验证服务正常响应"}
+      ]
+    }
+  }
+}
